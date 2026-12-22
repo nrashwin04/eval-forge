@@ -1,0 +1,13 @@
+rules:
+  - id: evalforge-no-dynamic-python-execution
+    languages: [python]
+    severity: ERROR
+    message: Do not execute generated code on the host.
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: exec(...)
+  - id: evalforge-no-shell-true
+    languages: [python]
+    severity: ERROR
+    message: Avoid shell execution in the API and runner.
+    pattern: subprocess.$FUNC(..., shell=True, ...)

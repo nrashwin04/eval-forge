@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "evalforge-client"
+version = "0.1.0"
+requires-python = ">=3.11"
+description = "EvalForge API client and command line"
+
+[project.scripts]
+evalforge = "evalforge_client.cli:main"
+
+[tool.setuptools]
+packages = ["evalforge_client"]

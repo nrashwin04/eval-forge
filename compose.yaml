@@ -1,0 +1,36 @@
+services:
+  database:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: evalforge
+      POSTGRES_USER: evalforge
+      POSTGRES_PASSWORD: "${EVALFORGE_DB_PASSWORD:?Set a URL-safe local database password}"
+    volumes:
+      - evalforge-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U evalforge"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  api:
+    build: ./backend
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      EVALFORGE_DATABASE_URL: postgresql+psycopg://evalforge:${EVALFORGE_DB_PASSWORD:?Set a URL-safe local database password}@database:5432/evalforge
+      EVALFORGE_OLLAMA_URL: http://host.docker.internal:11434
+      EVALFORGE_OPENAI_URL: "${EVALFORGE_OPENAI_URL:-}"
+      EVALFORGE_OPENAI_KEY: "${EVALFORGE_OPENAI_KEY:-}"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      database:
+        condition: service_healthy
+  web:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - api
+volumes:
+  evalforge-data:
